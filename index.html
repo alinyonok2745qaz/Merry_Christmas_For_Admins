@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым Годом! — Именные поздравления</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Cyrillic support) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --gold: #f5d78e;
+      --gold-deep: #d4a346;
+      --bg-midnight: #071426;
+      --bg-emerald: #0a2a24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Montserrat', sans-serif;
+      color: #f8f5ec;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(245, 215, 142, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 15%, rgba(30, 110, 88, 0.35), transparent 48%),
+        radial-gradient(circle at 50% 90%, rgba(212, 163, 70, 0.16), transparent 50%),
+        linear-gradient(145deg, #040b16 0%, var(--bg-midnight) 42%, var(--bg-emerald) 100%);
+      overflow-x: hidden;
+    }
+
+    .font-serif-title {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* Fullscreen Snowfall Canvas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Confetti / Sparkles Canvas */
+    #sparkle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Twinkling Garland */
+    .garland-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 8px;
+      overflow: hidden;
+    }
+
+    .garland-wire {
+      position: fixed;
+      top: -18px;
+      left: -5%;
+      width: 110%;
+      height: 46px;
+      border-bottom: 1.5px solid rgba(245, 215, 142, 0.35);
+      border-radius: 0 0 50% 50%;
+      pointer-events: none;
+      z-index: 19;
+    }
+
+    .bulb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      animation: sway 4.5s ease-in-out infinite;
+    }
+
+    .bulb-wrap:nth-child(even) {
+      animation-duration: 5.4s;
+      animation-delay: -1.5s;
+    }
+
+    .bulb-cap {
+      width: 6px;
+      height: 6px;
+      background: #2f3a38;
+      border-radius: 2px;
+      margin-top: 12px;
+    }
+
+    .bulb {
+      width: 11px;
+      height: 15px;
+      border-radius: 50% 50% 45% 45%;
+      animation: twinkle 2.8s ease-in-out infinite alternate;
+    }
+
+    .bulb.gold {
+      background: radial-gradient(circle at 35% 30%, #fffbe6, #f7d47c 65%, #c78b2a);
+      box-shadow: 0 0 12px 3px rgba(247, 212, 124, 0.75);
+    }
+
+    .bulb.warm {
+      background: radial-gradient(circle at 35% 30%, #fff5eb, #ffb87a 65%, #b85f28);
+      box-shadow: 0 0 12px 3px rgba(255, 184, 122, 0.7);
+    }
+
+    .bulb.emerald {
+      background: radial-gradient(circle at 35% 30%, #eafff5, #6be3b5 65%, #1c8561);
+      box-shadow: 0 0 11px 3px rgba(107, 227, 181, 0.65);
+    }
+
+    @keyframes twinkle {
+      0% {
+        opacity: 0.42;
+        filter: brightness(0.8);
+      }
+      50% {
+        opacity: 1;
+        filter: brightness(1.25);
+      }
+      100% {
+        opacity: 0.6;
+        filter: brightness(0.95);
+      }
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+
+    /* Glassmorphism Cards & Buttons */
+    .glass-panel {
+      background: rgba(10, 26, 36, 0.48);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(245, 215, 142, 0.28);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 245, 214, 0.16);
+    }
+
+    .name-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255, 248, 225, 0.08) 0%, rgba(16, 48, 46, 0.55) 100%);
+      border: 1px solid rgba(245, 215, 142, 0.35);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.35s ease,
+                  box-shadow 0.35s ease,
+                  background 0.35s ease;
+    }
+
+    .name-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(245, 215, 142, 0.24),
+        rgba(255, 255, 255, 0.18),
+        transparent
+      );
+      transition: left 0.75s ease;
+      pointer-events: none;
+    }
+
+    .name-btn:hover::before,
+    .name-btn:focus-visible::before {
+      left: 140%;
+    }
+
+    .name-btn:hover,
+    .name-btn:focus-visible {
+      transform: translateY(-4px) scale(1.015);
+      border-color: rgba(245, 215, 142, 0.85);
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.45),
+        0 0 24px rgba(245, 215, 142, 0.26);
+      outline: none;
+    }
+
+    .name-btn:active {
+      transform: translateY(-1px) scale(0.995);
+    }
+
+    /* Gold Gradient Text */
+    .gold-text {
+      background: linear-gradient(135deg, #fff6d6 0%, #f5d78e 45%, #d6a244 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Modal Animation */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      background: rgba(3, 10, 18, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      transform: translateY(24px) scale(0.94);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      background:
+        radial-gradient(circle at top right, rgba(245, 215, 142, 0.16), transparent 52%),
+        radial-gradient(circle at bottom left, rgba(26, 104, 83, 0.28), transparent 55%),
+        rgba(8, 22, 33, 0.92);
+      border: 1px solid rgba(245, 215, 142, 0.48);
+      box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.65),
+        0 0 40px rgba(245, 215, 142, 0.16),
+        inset 0 1px 0 rgba(255, 250, 230, 0.22);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Subtle floating ornament */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 4.8s ease-in-out infinite;
+    }
+
+    /* Equalizer Bars for Music Button */
+    .eq-bar {
+      width: 3px;
+      height: 12px;
+      border-radius: 99px;
+      background: var(--gold);
+      transform-origin: bottom;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .music-playing .eq-bar:nth-child(1) {
+      animation: eq 0.9s ease-in-out infinite alternate;
+    }
+    .music-playing .eq-bar:nth-child(2) {
+      animation: eq 0.65s ease-in-out infinite alternate-reverse;
+      animation-delay: -0.2s;
+    }
+    .music-playing .eq-bar:nth-child(3) {
+      animation: eq 1.05s ease-in-out infinite alternate;
+      animation-delay: -0.45s;
+    }
+
+    .music-paused .eq-bar {
+      transform: scaleY(0.28);
+      opacity: 0.55;
+    }
+
+    @keyframes eq {
+      0% { transform: scaleY(0.25); }
+      100% { transform: scaleY(1); }
+    }
+
+    /* Decorative scrollbar inside modal on small screens */
+    .greeting-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .greeting-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 215, 142, 0.35);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="relative min-h-screen flex flex-col justify-between">
+  <!-- Snowfall & Sparkle Canvases -->
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="sparkle-canvas"></canvas>
+
+  <!-- Garland Wire & Bulbs -->
+  <div class="garland-wire" aria-hidden="true"></div>
+  <div id="garland" class="garland-container" aria-hidden="true"></div>
+
+  <!-- Floating Music Control -->
+  <button
+    id="music-toggle"
+    type="button"
+    aria-label="Включить или выключить рождественскую музыку"
+    title="Музыкальная шкатулка"
+    class="music-paused fixed bottom-5 right-5 z-40 flex items-center gap-3 px-4 py-3 rounded-full glass-panel hover:border-amber-200/80 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+  >
+    <div class="flex items-end gap-[3px] h-3.5 w-4 justify-center" aria-hidden="true">
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+      <span class="eq-bar"></span>
+    </div>
+    <span id="music-label" class="text-xs sm:text-sm font-medium tracking-wide text-amber-100/95 whitespace-nowrap">
+      Музыка: выкл
+    </span>
+  </button>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 pt-20 pb-24">
+    <div class="w-full max-w-3xl glass-panel rounded-3xl p-6 sm:p-10 md:p-12 text-center relative overflow-hidden">
+      <!-- Top Decorative Star -->
+      <div class="flex justify-center mb-4 float-slow">
+        <svg class="w-12 h-12 sm:w-14 sm:h-14 text-amber-200 drop-shadow-[0_0_14px_rgba(245,215,142,0.75)]" viewBox="0 0 64 64" fill="none">
+          <path d="M32 4L36.8 24.2L56 32L36.8 39.8L32 60L27.2 39.8L8 32L27.2 24.2L32 4Z" fill="url(#starGrad)" />
+          <circle cx="32" cy="32" r="4" fill="#fffaf0" />
+          <defs>
+            <linearGradient id="starGrad" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fff9e3" />
+              <stop offset="0.5" stop-color="#f5d78e" />
+              <stop offset="1" stop-color="#c99335" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Heading -->
+      <p class="text-xs sm:text-sm uppercase tracking-[0.28em] text-amber-200/80 mb-2">
+        Волшебная зимняя ночь
+      </p>
+      <h1 class="font-serif-title gold-text text-4xl sm:text-5xl md:text-6xl font-bold leading-tight mb-4">
+        С Новым Годом!
+      </h1>
+      <p class="text-sm sm:text-base text-slate-200/90 max-w-xl mx-auto leading-relaxed mb-8 sm:mb-10">
+        Выберите имя, чтобы открыть личное, тёплое и душевное поздравление, созданное с любовью к этому празднику.
+      </p>
+
+      <!-- Divider -->
+      <div class="flex items-center justify-center gap-4 mb-8 sm:mb-10 opacity-75">
+        <span class="h-[1px] w-16 sm:w-24 bg-gradient-to-r from-transparent to-amber-200/70"></span>
+        <span class="text-amber-200 text-sm">✦</span>
+        <span class="h-[1px] w-16 sm:w-24 bg-gradient-to-l from-transparent to-amber-200/70"></span>
+      </div>
+
+      <!-- Name Buttons Grid -->
+      <div id="names-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Populated by JavaScript -->
+      </div>
+
+      <!-- Subtle Hint -->
+      <p class="mt-8 text-xs text-amber-100/60">
+        Нажмите на любое имя — заиграет тихая рождественская мелодия и откроется открытка ✨
+      </p>
+    </div>
+  </main>
+
+  <!-- Greeting Modal -->
+  <div
+    id="greeting-modal"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-name"
+  >
+    <div class="modal-card relative w-full max-w-xl rounded-3xl p-6 sm:p-9 text-center max-h-[90vh] flex flex-col">
+      <!-- Close X Icon -->
+      <button
+        id="modal-close-x"
+        type="button"
+        aria-label="Закрыть поздравление"
+        class="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center text-amber-100/75 hover:text-amber-200 hover:bg-white/10 transition-colors cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Ornament -->
+      <div id="modal-emoji" class="text-3xl sm:text-4xl mb-2 drop-shadow-[0_0_12px_rgba(245,215,142,0.65)]">
+        ✨
+      </div>
+
+      <p class="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-amber-200/80 mb-1">
+        Личное поздравление
+      </p>
+
+      <h2 id="modal-name" class="font-serif-title gold-text text-3xl sm:text-4xl font-bold leading-snug mb-4 px-4">
+        Имя
+      </h2>
+
+      <!-- Scrollable Greeting Text -->
+      <div class="greeting-scroll overflow-y-auto px-1 sm:px-3 mb-6 text-left sm:text-center">
+        <p id="modal-text" class="text-sm sm:text-[15.5px] leading-relaxed sm:leading-[1.85] text-slate-100/95 font-light whitespace-pre-line">
+        </p>
+        <p id="modal-signature" class="font-serif-title italic text-xl text-amber-200/95 mt-5">
+        </p>
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2 border-t border-amber-200/15">
+        <button
+          id="btn-more-sparkles"
+          type="button"
+          class="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-amber-950 bg-gradient-to-r from-amber-200 via-yellow-200 to-amber-300 hover:brightness-110 shadow-[0_6px_20px_rgba(245,215,142,0.35)] transition-all active:scale-95 cursor-pointer"
+        >
+          ✨ Зажечь ещё искр
+        </button>
+        <button
+          id="modal-close-btn"
+          type="button"
+          class="w-full sm:w-auto px-6 py-2.5 rounded-full text-xs sm:text-sm font-medium text-amber-100 border border-amber-200/40 hover:bg-amber-200/10 hover:border-amber-200/80 transition-all active:scale-95 cursor-pointer"
+        >
+          К списку имён
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. INDIVIDUAL NEW YEAR GREETINGS DATA
+       ===================================================================== */
+    const GREETINGS = [
+      {
+        id: 'eleanor',
+        name: 'Элеонор Вандервурт',
+        shortHint: 'Свет, гармония и волшебство',
+        icon: '❄️',
+        signature: 'Пусть каждый миг нового года сияет для тебя!',
+        text: `Дорогая Элеонор Вандервурт!
+
+Поздравляю тебя с Новым Годом! Пусть эта сказочная зимняя ночь унесёт все заботы, оставив в сердце только тихую радость, лёгкость и светлую надежду.
+
+Желаю тебе глубокой внутренней гармонии, изящных и добрых сюрпризов, настоящего волшебства в самых обычных днях. Пусть каждое утро встречает тебя теплом и вдохновением, а рядом всегда будут люди, с которыми хочется смеяться, мечтать и молчать в полном уюте. Пусть самые заветные мечты бережно и красиво сбываются одна за другой!`
+      },
+      {
+        id: 'shaks',
+        name: 'Шакс Фрайхет',
+        shortHint: 'Свобода, смелость и тепло',
+        icon: '🌟',
+        signature: 'Счастливого и невероятного Нового Года!',
+        text: `Дорогой Шакс Фрайхет!
+
+От всей души поздравляю тебя с Новым Годом! Пусть наступающий год станет временем настоящей свободы духа, смелых решений и ярких, запоминающихся приключений.
+
+Желаю тебе лёгкого ветра в парусах любых начинаний, верных и искренних людей рядом, которые ценят тебя по-настоящему. Пусть в жизни всегда будет место и для больших побед, и для тёплых, спокойных вечеров с добрым смехом, любимой музыкой и ощущением, что всё именно так, как нужно. Пусть этот год принесёт море сил, удачи и крутых моментов!`
+      },
+      {
+        id: 'joanna',
+        name: 'Джоанна Гунора Адельманн',
+        shortHint: 'Нежность, уют и вдохновение',
+        icon: '🎄',
+        signature: 'С теплом и самыми добрыми пожеланиями!',
+        text: `Милая Джоанна Гунора Адельманн!
+
+С Новым Годом! Пусть этот праздник окутает тебя самым мягким, уютным теплом — словно тёплый плед, аромат корицы и мерцание гирлянды в тихий зимний вечер.
+
+Желаю тебе нежных чудес, нескончаемого творческого вдохновения и множества сладких, трогательных мгновений. Пусть твоя душа всегда будет согрета любовью, добротой и светлыми мыслями, а счастье не просто заглядывает в гости, а остаётся с тобой на весь год. Береги свой особенный внутренний свет — он делает этот мир намного прекраснее!`
+      },
+      {
+        id: 'darius',
+        name: 'Дарий Алан Реддл-Блэкблад',
+        shortHint: 'Сила, горизонты и победы',
+        icon: '✨',
+        signature: 'Пусть этот год будет по-настоящему легендарным!',
+        text: `Уважаемый Дарий Алан Реддл-Блэкблад!
+
+Сердечно поздравляю тебя с Новым Годом! Пусть грядущий год откроет перед тобой новые, по-настоящему светлые горизонты и подарит уверенную, спокойную силу для любых свершений.
+
+Желаю тебе незабываемых побед, достойных твоих усилий, ясности мыслей и настоящей, искренней теплоты близких сердец. Пусть даже в самые холодные дни тебя согревает поддержка тех, кто дорог, а впереди ждут события, от которых по-настоящему захватывает дух. Волшебного, яркого и благополучного Нового Года!`
+      }
+    ];
+
+    /* =====================================================================
+       2. BUILD GARLAND & NAME BUTTONS
+       ===================================================================== */
+    function initGarland() {
+      const garland = document.getElementById('garland');
+      const count = window.innerWidth < 640 ? 11 : 19;
+      const colors = ['gold', 'warm', 'emerald', 'gold', 'warm'];
+      garland.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const wrap = document.createElement('div');
+        wrap.className = 'bulb-wrap';
+
+        const cap = document.createElement('div');
+        cap.className = 'bulb-cap';
+
+        const bulb = document.createElement('div');
+        bulb.className = `bulb ${colors[i % colors.length]}`;
+        bulb.style.animationDelay = `${(i * 0.37) % 2.8}s`;
+
+        wrap.appendChild(cap);
+        wrap.appendChild(bulb);
+        garland.appendChild(wrap);
+      }
+    }
+
+    function initNameButtons() {
+      const grid = document.getElementById('names-grid');
+      grid.innerHTML = '';
+
+      GREETINGS.forEach((person) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'name-btn rounded-2xl p-5 sm:p-6 text-left flex items-center gap-4 cursor-pointer group';
+        btn.innerHTML = `
+          <div class="w-12 h-12 shrink-0 rounded-xl bg-amber-200/10 border border-amber-200/30 flex items-center justify-center text-2xl transition-transform duration-300 group-hover:scale-110">
+            ${person.icon}
+          </div>
+          <div class="min-w-0">
+            <div class="font-serif-title text-xl sm:text-2xl font-semibold text-amber-50 leading-snug group-hover:text-amber-200 transition-colors">
+              ${person.name}
+            </div>
+            <div class="text-xs text-amber-100/65 mt-1 truncate">
+              ${person.shortHint}
+            </div>
+          </div>
+        `;
+        btn.addEventListener('click', () => openGreeting(person));
+        grid.appendChild(btn);
+      });
+    }
+
+    /* =====================================================================
+       3. SNOWFALL CANVAS ANIMATION
+       ===================================================================== */
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      snowCanvas.width = window.innerWidth * dpr;
+      snowCanvas.height = window.innerHeight * dpr;
+      snowCanvas.style.width = `${window.innerWidth}px`;
+      snowCanvas.style.height = `${window.innerHeight}px`;
+      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      sparkleCanvas.width = window.innerWidth * dpr;
+      sparkleCanvas.height = window.innerHeight * dpr;
+      sparkleCanvas.style.width = `${window.innerWidth}px`;
+      sparkleCanvas.style.height = `${window.innerHeight}px`;
+      sparkleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function createSnowflakes() {
+      const count = Math.min(110, Math.floor(window.innerWidth / 12));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.8 + 1,
+        vy: Math.random() * 0.9 + 0.35,
+        vx: (Math.random() - 0.5) * 0.35,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: Math.random() * 0.015 + 0.005,
+        alpha: Math.random() * 0.65 + 0.25
+      }));
+    }
+
+    function animateSnow() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      snowCtx.clearRect(0, 0, w, h);
+
+      for (const f of snowflakes) {
+        f.wobble += f.wobbleSpeed;
+        f.x += f.vx + Math.sin(f.wobble) * 0.32;
+        f.y += f.vy;
+
+        if (f.y > h + 8) {
+          f.y = -8;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 8) f.x = -8;
+        if (f.x < -8) f.x = w + 8;
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 252, 240, ${f.alpha})`;
+        snowCtx.fill();
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    /* =====================================================================
+       4. GOLDEN SPARKLES / CONFETTI BURST
+       ===================================================================== */
+    const sparkleCanvas = document.getElementById('sparkle-canvas');
+    const sparkleCtx = sparkleCanvas.getContext('2d');
+    let particles = [];
+
+    function launchSparkles(originX = window.innerWidth / 2, originY = window.innerHeight / 2, count = 75) {
+      const palette = ['#fff8dc', '#f5d78e', '#e6b85c', '#ffffff', '#84f0c5'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6.5 + 2.2;
+        particles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          size: Math.random() * 4.5 + 2,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          life: 1,
+          decay: Math.random() * 0.014 + 0.01,
+          gravity: 0.11,
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.2
+        });
+      }
+    }
+
+    function animateSparkles() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      sparkleCtx.clearRect(0, 0, w, h);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.rot += p.vRot;
+        p.life -= p.decay;
+
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        sparkleCtx.save();
+        sparkleCtx.translate(p.x, p.y);
+        sparkleCtx.rotate(p.rot);
+        sparkleCtx.globalAlpha = Math.max(0, p.life);
+        sparkleCtx.fillStyle = p.color;
+        sparkleCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.4);
+        sparkleCtx.restore();
+      }
+      requestAnimationFrame(animateSparkles);
+    }
+
+    /* =====================================================================
+       5. GREETING MODAL LOGIC
+       ===================================================================== */
+    const modal = document.getElementById('greeting-modal');
+    const modalEmoji = document.getElementById('modal-emoji');
+    const modalName = document.getElementById('modal-name');
+    const modalText = document.getElementById('modal-text');
+    const modalSignature = document.getElementById('modal-signature');
+
+    function openGreeting(person) {
+      // Auto-start gentle music on first interaction if not yet toggled off manually
+      if (!musicUserToggled && !isPlayingMusic) {
+        startMusic();
+      }
+
+      modalEmoji.textContent = person.icon;
+      modalName.textContent = person.name;
+      modalText.textContent = person.text;
+      modalSignature.textContent = person.signature;
+      modal.classList.add('open');
+
+      launchSparkles(window.innerWidth / 2, window.innerHeight / 2.2, 85);
+    }
+
+    function closeGreeting() {
+      modal.classList.remove('open');
+    }
+
+    document.getElementById('modal-close-x').addEventListener('click', closeGreeting);
+    document.getElementById('modal-close-btn').addEventListener('click', closeGreeting);
+    document.getElementById('btn-more-sparkles').addEventListener('click', (e) => {
+      const rect = e.target.getBoundingClientRect();
+      launchSparkles(rect.left + rect.width / 2, rect.top, 65);
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeGreeting();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeGreeting();
+    });
+
+    /* =====================================================================
+       6. SOFT CHRISTMAS MUSIC BOX (WEB AUDIO API)
+       Melody: Gentle bell/celesta arrangement of "Carol of the Bells" (3/4)
+       ===================================================================== */
+    let audioCtx = null;
+    let isPlayingMusic = false;
+    let musicUserToggled = false;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    // Frequencies (Hz)
+    const NOTE = {
+      REST: 0,
+      A3: 220.00, Bb3: 233.08, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, Gs4: 415.30, A4: 440.00,
+      Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+    };
+
+    // Classic "Carol of the Bells" motif & melody in 3/4 time (D minor / F minor feel transposed to G/D minor for clear bell tone)
+    // Format: [melodyFreq, durationInBeats, optionalHarmonyFreq, optionalBassFreq]
+    const OSTINATO_1 = [
+      [NOTE.Bb4, 1.0, NOTE.G4, NOTE.G4], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0]
+    ];
+    const MELODY = [
+      // Intro ostinato (4 bars)
+      [NOTE.Bb4, 1.0], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0],
+      [NOTE.Bb4, 1.0], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0],
+      [NOTE.Bb4, 1.0, NOTE.G4], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0],
+      [NOTE.Bb4, 1.0, NOTE.F4], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0],
+
+      // High soaring line (4 bars)
+      [NOTE.Bb4, 1.0, NOTE.E4], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0],
+      [NOTE.Bb4, 1.0, NOTE.D4], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0],
+      [NOTE.D5, 1.0, NOTE.Bb4], [NOTE.C5, 0.5], [NOTE.D5, 0.5], [NOTE.Bb4, 1.0],
+      [NOTE.D5, 1.0, NOTE.A4], [NOTE.C5, 0.5], [NOTE.D5, 0.5], [NOTE.Bb4, 1.0],
+
+      // Climax phrase (4 bars)
+      [NOTE.G5, 1.0, NOTE.G4], [NOTE.G5, 0.5], [NOTE.F5, 0.5], [NOTE.E5, 0.5], [NOTE.D5, 0.5],
+      [NOTE.E5, 1.0, NOTE.F4], [NOTE.E5, 0.5], [NOTE.D5, 0.5], [NOTE.C5, 0.5], [NOTE.Bb4, 0.5],
+      [NOTE.C5, 1.0, NOTE.E4], [NOTE.C5, 0.5], [NOTE.D5, 0.5], [NOTE.C5, 0.5], [NOTE.G4, 0.5],
+      [NOTE.Bb4, 1.0, NOTE.D4], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0],
+
+      // Ascending bell run (4 bars)
+      [NOTE.D4, 0.5, NOTE.G4], [NOTE.E4, 0.5], [NOTE.Fs4 || 369.99, 0.5], [NOTE.G4, 0.5], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5],
+      [NOTE.C5, 0.5, NOTE.F4], [NOTE.D5, 0.5], [NOTE.C5, 1.0], [NOTE.Bb4, 1.0],
+      [NOTE.A4, 1.0, NOTE.E4], [NOTE.G4, 0.5], [NOTE.A4, 0.5], [NOTE.D4, 1.0],
+      [NOTE.Bb4, 1.0, NOTE.D4], [NOTE.A4, 0.5], [NOTE.Bb4, 0.5], [NOTE.G4, 1.0]
+    ];
+
+    const BEAT_MS = 340;
+
+    function playBellTone(freq, durationSec, volume = 0.08) {
+      if (!audioCtx || freq <= 0) return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now); // soft bell harmonic
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.18, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec + 0.55);
+
+      osc1.connect(gain);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + durationSec + 0.65);
+      osc2.stop(now + durationSec + 0.65);
+    }
+
+    function scheduleNextNote() {
+      if (!isPlayingMusic) return;
+      const [freq, beats, harmony] = MELODY[noteIndex];
+      const durMs = beats * BEAT_MS;
+
+      if (freq > 0) playBellTone(freq, durMs / 1000, 0.075);
+      if (harmony) playBellTone(harmony, (durMs * 2.2) / 1000, 0.035);
+
+      noteIndex = (noteIndex + 1) % MELODY.length;
+      melodyTimer = setTimeout(scheduleNextNote, durMs);
+    }
+
+    function updateMusicUI() {
+      const btn = document.getElementById('music-toggle');
+      const label = document.getElementById('music-label');
+      if (isPlayingMusic) {
+        btn.classList.remove('music-paused');
+        btn.classList.add('music-playing');
+        label.textContent = 'Музыка: вкл';
+      } else {
+        btn.classList.remove('music-playing');
+        btn.classList.add('music-paused');
+        label.textContent = 'Музыка: выкл';
+      }
+    }
+
+    function startMusic() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        if (!isPlayingMusic) {
+          isPlayingMusic = true;
+          updateMusicUI();
+          scheduleNextNote();
+        }
+      } catch (err) {
+        console.warn('Audio playback unavailable:', err);
+      }
+    }
+
+    function stopMusic() {
+      isPlayingMusic = false;
+      if (melodyTimer) {
+        clearTimeout(melodyTimer);
+        melodyTimer = null;
+      }
+      updateMusicUI();
+    }
+
+    document.getElementById('music-toggle').addEventListener('click', () => {
+      musicUserToggled = true;
+      if (isPlayingMusic) {
+        stopMusic();
+      } else {
+        startMusic();
+      }
+    });
+
+    /* =====================================================================
+       7. INITIALIZATION
+       ===================================================================== */
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      initGarland();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initGarland();
+      initNameButtons();
+      resizeCanvases();
+      createSnowflakes();
+      animateSnow();
+      animateSparkles();
+    });
+  </script>
+</body>
+</html>
